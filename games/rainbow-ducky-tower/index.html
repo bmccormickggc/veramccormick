@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rainbow Ducky Tower">
+<meta name="theme-color" content="#7b4dff">
+<title>Rainbow Ducky Tower</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  color:#27323a;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(255,120,180,.38),transparent 22rem),
+    radial-gradient(circle at 90% 8%,rgba(90,170,255,.34),transparent 20rem),
+    linear-gradient(180deg,#efe6ff 0%,#e8f8ff 38%,#fff6dc 100%);
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  touch-action:manipulation;
+}
+button,a{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #18566f;outline-offset:3px}
+.app{
+  width:min(720px,100%);
+  height:100dvh;
+  margin:0 auto;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-link,.chip{
+  color:#47626e;text-decoration:none;font-size:14px;font-weight:800;
+  min-height:44px;min-width:44px;padding:9px 12px;border-radius:999px;
+  background:rgba(255,255,255,.82);border:1px solid rgba(79,126,148,.18);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.chip:disabled{opacity:.38;cursor:default}
+.tools{display:flex;gap:6px}
+.title-block{text-align:center;flex:1;min-width:0}
+h1{margin:0;font-size:clamp(20px,5.2vw,34px);color:#5a2d9a;line-height:1}
+.subtitle{margin:3px 0 0;color:#6b5a86;font-size:12px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(123,77,255,.16);
+  border-radius:14px;padding:8px 10px;text-align:center;
+  box-shadow:0 8px 18px rgba(39,50,58,.07);
+}
+.stat .l{font-size:11px;font-weight:900;text-transform:uppercase;color:#6b5a86;letter-spacing:.02em}
+.stat .v{font-size:clamp(28px,8vw,42px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat.now .v{color:#c2187a}
+.stat.best .v{color:#18566f}
+.stage{
+  position:relative;flex:1;min-height:180px;
+  border-radius:22px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,255,255,.7),transparent 46%),
+    linear-gradient(180deg,#9ad8ff 0%,#c9f0ff 42%,#fff4c8 100%);
+  border:3px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 10px 24px rgba(24,52,63,.08),0 12px 24px rgba(39,50,58,.1);
+}
+.stage.knock{animation:stageShake .55s ease}
+@keyframes stageShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px) rotate(-.6deg)}
+  40%{transform:translateX(8px) rotate(.6deg)}
+  60%{transform:translateX(-5px)}
+  80%{transform:translateX(4px)}
+}
+.sun{
+  position:absolute;top:10px;right:14px;width:42px;height:42px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff7b0,#ffd24a 62%,#f0a51a);
+  box-shadow:0 0 24px rgba(255,210,74,.7);pointer-events:none;
+}
+.cloud{
+  position:absolute;background:#fff;border-radius:999px;opacity:.86;pointer-events:none;
+  filter:drop-shadow(0 4px 0 rgba(255,255,255,.4));
+}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:54px;height:18px;top:22px;left:18px}
+.cloud.c1:before{width:22px;height:22px;top:-12px;left:8px}
+.cloud.c1:after{width:28px;height:28px;top:-16px;left:22px}
+.cloud.c2{width:42px;height:14px;top:48px;left:46%}
+.cloud.c2:before{width:18px;height:18px;top:-10px;left:6px}
+.cloud.c2:after{width:22px;height:22px;top:-12px;left:18px}
+.ground{
+  position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;
+  background:
+    radial-gradient(80px 18px at 18% 40%,rgba(255,255,255,.35),transparent 70%),
+    linear-gradient(180deg,#7ed07a,#3f9a58);
+  border-top:4px solid #f6c431;
+}
+.scroll{
+  position:absolute;inset:0 0 42px 0;overflow:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.scroll.can-scroll{overflow:auto}
+.stage.knock .scroll{overflow:hidden}
+.tower-space{position:relative;min-height:100%;width:100%}
+.tower{
+  position:absolute;left:50%;bottom:8px;
+  transform:translateX(-50%);
+  transform-origin:50% 100%;
+  transition:width .35s ease, height .35s ease;
+}
+.tower.wobble{animation:wobble .55s ease}
+@keyframes wobble{
+  0%,100%{transform:translateX(-50%) rotate(0)}
+  25%{transform:translateX(-50%) rotate(-3.2deg)}
+  50%{transform:translateX(-50%) rotate(2.6deg)}
+  75%{transform:translateX(-50%) rotate(-1.4deg)}
+}
+.duck{
+  position:absolute;width:var(--duck,58px);height:var(--duck,58px);
+  filter:drop-shadow(0 4px 0 rgba(90,45,154,.12));
+  transform-origin:50% 80%;
+}
+.duck svg{width:100%;height:100%;display:block}
+.duck.land{animation:land .52s cubic-bezier(.2,1.35,.3,1)}
+@keyframes land{
+  0%{transform:translateY(-70px) scale(.35) rotate(-12deg);opacity:0}
+  70%{transform:translateY(7px) scale(1.1) rotate(4deg);opacity:1}
+  100%{transform:translateY(0) scale(1) rotate(0);opacity:1}
+}
+.duck.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-3px) rotate(2deg)}
+}
+.duck.tumble{
+  animation:tumble 1.15s cubic-bezier(.2,.7,.25,1) forwards;
+  animation-delay:var(--delay,0s);
+  z-index:5;
+}
+@keyframes tumble{
+  0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.72);opacity:0}
+}
+.empty-hint{
+  position:absolute;left:16px;right:16px;bottom:58px;margin:0;
+  text-align:center;color:#18566f;font-weight:900;font-size:clamp(15px,3.6vw,18px);
+  text-shadow:0 1px 0 #fff;pointer-events:none;
+}
+.cheer{
+  position:absolute;left:50%;top:12px;transform:translateX(-50%) translateY(-8px);
+  min-width:min(280px,calc(100% - 24px));
+  padding:8px 14px;border-radius:999px;
+  background:linear-gradient(180deg,#fff,#ffe9fb);
+  color:#8a1d6d;font-weight:900;font-size:clamp(14px,3.4vw,18px);
+  text-align:center;box-shadow:0 8px 18px rgba(138,29,109,.16);
+  opacity:0;pointer-events:none;z-index:6;
+}
+.cheer.show{animation:cheerPop 1.6s ease forwards}
+@keyframes cheerPop{
+  0%{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.8)}
+  18%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.06)}
+  78%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.96)}
+}
+.big-buttons{display:grid;grid-template-columns:1.15fr .85fr;gap:10px}
+.big{
+  min-height:clamp(108px,18vh,148px);border-radius:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-weight:900;font-size:clamp(18px,4.4vw,26px);
+  box-shadow:0 10px 0 rgba(0,0,0,.12),0 16px 28px rgba(39,50,58,.14);
+  transition:transform .08s;
+}
+.big:active{transform:translateY(4px) scale(.98);box-shadow:0 6px 0 rgba(0,0,0,.12),0 10px 18px rgba(39,50,58,.12)}
+.big:disabled{opacity:.55;cursor:default}
+.big .ico{width:clamp(52px,12vw,78px);height:clamp(52px,12vw,78px)}
+.big small{font-size:.58em;opacity:.92}
+.rainbow-btn{
+  background:linear-gradient(180deg,#ff8ad4 0%,#ff5aa5 28%,#ffb347 62%,#ffe14a 100%);
+  color:#5a2200;
+}
+.x-btn{
+  background:linear-gradient(180deg,#ff8a8a 0%,#e13232 100%);
+  color:#fff;
+}
+.x-glyph{
+  width:clamp(52px,12vw,78px);height:clamp(52px,12vw,78px);
+  border-radius:999px;display:grid;place-items:center;
+  background:rgba(255,255,255,.18);border:5px solid #fff;
+  font-size:clamp(34px,8vw,52px);line-height:1;font-weight:900;
+}
+.parent-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  color:#6b5a86;font-weight:800;font-size:12px;
+}
+.parent-row span{min-width:0}
+.reset-best{
+  background:transparent;color:#6b5a86;font-weight:800;font-size:12px;
+  text-decoration:underline;padding:8px 4px;min-height:36px;white-space:nowrap;flex:0 0 auto;
+}
+.spark{
+  position:fixed;pointer-events:none;z-index:40;font-size:18px;
+  animation:sparkFly .9s ease-out forwards;
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(.4)}
+  100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1.2)}
+}
+.confetti{
+  position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;
+  pointer-events:none;z-index:50;animation:fall 1.7s linear forwards;
+}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.big-x{
+  position:fixed;left:50%;top:46%;
+  width:min(168px,42vw);height:min(168px,42vw);
+  border-radius:999px;display:grid;place-items:center;
+  background:rgba(255,232,232,.95);color:#d02222;
+  border:10px solid #ee5b5b;font-size:min(118px,30vw);font-weight:900;line-height:1;
+  z-index:45;opacity:0;pointer-events:none;
+  transform:translate(-50%,-50%) scale(0);
+}
+.big-x.show{animation:penaltyPop .85s ease forwards}
+@keyframes penaltyPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(0) rotate(-16deg)}
+  24%{opacity:1;transform:translate(-50%,-50%) scale(1.16) rotate(8deg)}
+  46%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}
+  72%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.84)}
+}
+@media (max-height:700px){
+  .big{min-height:96px}
+  .stat .v{font-size:clamp(24px,7vw,34px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .duck.land,.duck.bob,.duck.tumble,.tower.wobble,.stage.knock,.cheer.show,.big-x.show,.spark,.confetti{animation:none !important}
+  .duck.tumble{opacity:0}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rdBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff2f7a"/>
+      <stop offset="16%" stop-color="#ff7a1a"/>
+      <stop offset="34%" stop-color="#ffe14a"/>
+      <stop offset="52%" stop-color="#2adf7a"/>
+      <stop offset="72%" stop-color="#2f8cff"/>
+      <stop offset="100%" stop-color="#a44dff"/>
+    </linearGradient>
+    <linearGradient id="rdHead" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff7ab8"/>
+      <stop offset="32%" stop-color="#ffe14a"/>
+      <stop offset="64%" stop-color="#4af0c0"/>
+      <stop offset="100%" stop-color="#6aa8ff"/>
+    </linearGradient>
+    <linearGradient id="rdTail" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b56bff"/>
+      <stop offset="50%" stop-color="#ff4d8d"/>
+      <stop offset="100%" stop-color="#ff9f1c"/>
+    </linearGradient>
+    <linearGradient id="rdShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <symbol id="rainbowDuck" viewBox="0 0 64 64">
+    <path d="M17 39c1.8-9.8 11.3-17 22-14.2 7.3 1.9 12.9 7.9 14.1 15.4.6 3.8-2.3 7.3-6.1 7.3H23.2c-4 0-7-3.8-6.2-8.5Z" fill="url(#rdBody)" stroke="#7a3db8" stroke-width="1.1"/>
+    <path d="M12.3 35.2c-2.6-2.7-3.2-6.5-1.3-8.8 2.1-2.5 6.5-1.8 9.4 1.4l7.4 8.1-10.1 5-5.4-5.7Z" fill="url(#rdTail)" stroke="#7a3db8" stroke-width=".8"/>
+    <path d="M32.8 21.2c0-7.2 5.2-12.7 12.2-12.7 6.7 0 11.8 4.9 11.8 11.4 0 6.1-4.8 10.8-11.1 10.8h-8.5c-2.5 0-4.4-1.9-4.4-4.3v-5.2Z" fill="url(#rdHead)" stroke="#7a3db8" stroke-width="1.1"/>
+    <path d="M34.4 16.2c2.4-4.4 8.8-5.6 12.4-2.2" fill="none" stroke="url(#rdShine)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M55.4 19.1h7.1c1.1 0 1.7 1.4.9 2.2l-5 4.9c-.8.8-2.2.5-2.7-.5l-2.1-4.4c-.5-1.1.3-2.2 1.8-2.2Z" fill="#ff8a2a" stroke="#c45a10" stroke-width=".6"/>
+    <circle cx="47.7" cy="17.7" r="2.4" fill="#25323a"/>
+    <circle cx="48.4" cy="17" r=".8" fill="#fff"/>
+    <path d="M25 43.6c5 3.1 15.3 3.2 22-.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+    <path d="M22.5 33.2c3.4-1.8 7.8.2 9.4 2.8" fill="none" stroke="#fff6" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <div class="topbar">
+    <a class="home-link" href="../../#games">Library</a>
+    <div class="title-block">
+      <h1>Rainbow Ducky Tower</h1>
+      <p class="subtitle">Nice things stack. A Red X knocks it down.</p>
+    </div>
+    <div class="tools">
+      <button class="chip" id="undo" type="button" disabled>Undo</button>
+      <button class="chip" id="soundToggle" type="button" aria-label="Sound on">S</button>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="Tower scores">
+    <div class="stat now">
+      <div class="l">Current Tower</div>
+      <div class="v" id="current">0</div>
+    </div>
+    <div class="stat best">
+      <div class="l">Tallest Tower</div>
+      <div class="v" id="best">0</div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Rainbow ducky tower">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud c1" aria-hidden="true"></div>
+    <div class="cloud c2" aria-hidden="true"></div>
+    <div class="cheer" id="cheer" aria-live="polite"></div>
+    <div class="scroll" id="scroll">
+      <div class="tower-space" id="towerSpace">
+        <div class="tower" id="tower"></div>
+      </div>
+    </div>
+    <div class="ground" aria-hidden="true"></div>
+    <p class="empty-hint" id="emptyHint">Tap Rainbow Duck when Vera does something nice!</p>
+  </section>
+
+  <div class="big-buttons">
+    <button class="big rainbow-btn" id="addDuck" type="button" aria-label="Award a rainbow duck">
+      <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#rainbowDuck"></use></svg>
+      Rainbow Duck<small>Nice thing +1</small>
+    </button>
+    <button class="big x-btn" id="knock" type="button" aria-label="Red X, knock the tower over">
+      <span class="x-glyph" aria-hidden="true">X</span>
+      Red X<small>Knock over</small>
+    </button>
+  </div>
+
+  <div class="parent-row">
+    <span>Consecutive rainbow ducks. Tallest tower is saved.</span>
+    <button class="reset-best" id="resetBest" type="button">Parent: Reset Best</button>
+  </div>
+</div>
+
+<div class="big-x" id="bigX" aria-hidden="true">X</div>
+
+<script>
+(function () {
+  var KEY = "vera-rainbow-ducky-tower-v1";
+  var SOUND_KEY = "veraRainbowDuckyTower.sound";
+  var MILESTONES = { 5: "High five tower!", 10: "Double digits!", 15: "Wow, Vera!", 20: "Sky-high tower!", 25: "Rainbow champion!", 30: "Thirty ducks tall!" };
+  var $ = function (id) { return document.getElementById(id); };
+  var audioCtx = null;
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
+  var busy = false;
+  var knockTimer = null;
+  var state = load();
+
+  function clampInt(n, min, max) {
+    n = parseInt(n, 10);
+    if (!isFinite(n)) return min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function load() {
+    var empty = { current: 0, best: 0, undo: [] };
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!raw || typeof raw !== "object") return empty;
+      var undo = [];
+      if (Object.prototype.toString.call(raw.undo) === "[object Array]") {
+        raw.undo.slice(-30).forEach(function (row) {
+          if (!row || typeof row !== "object") return;
+          undo.push({ current: clampInt(row.current, 0, 999), best: clampInt(row.best, 0, 999) });
+        });
+      }
+      return {
+        current: clampInt(raw.current, 0, 999),
+        best: clampInt(raw.best, 0, 999),
+        undo: undo
+      };
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function snapshot() {
+    state.undo.push({ current: state.current, best: state.best });
+    if (state.undo.length > 30) state.undo.shift();
+  }
+
+  function initAudio() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx || audioCtx.state === "closed") {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function tone(freq, start, duration, type, volume) {
+    if (!soundOn || !audioCtx) return;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + start);
+    gain.gain.setValueAtTime(0.01, audioCtx.currentTime + start);
+    gain.gain.linearRampToValueAtTime(volume || 0.12, audioCtx.currentTime + start + 0.02);
+    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + start + duration);
+    osc.start(audioCtx.currentTime + start);
+    osc.stop(audioCtx.currentTime + start + duration + 0.04);
+  }
+
+  function playRainbow() {
+    if (!soundOn) return;
+    initAudio();
+    [523, 659, 784, 988, 1175].forEach(function (freq, i) {
+      tone(freq, i * 0.07, 0.28, "sine", 0.13);
+    });
+    setTimeout(function () {
+      [1319, 1568, 1760, 2093].forEach(function (freq, i) {
+        tone(freq, i * 0.045, 0.16, "triangle", 0.07);
+      });
+    }, 280);
+  }
+
+  function playMilestone() {
+    if (!soundOn) return;
+    initAudio();
+    [392, 523, 659, 784, 1047].forEach(function (freq, i) {
+      tone(freq, i * 0.09, 0.34, "triangle", 0.12);
+    });
+    [523, 659, 784, 1047].forEach(function (freq) {
+      tone(freq, 0.52, 0.7, "sine", 0.08);
+    });
+  }
+
+  function playCrash() {
+    if (!soundOn) return;
+    initAudio();
+    tone(196, 0, 0.12, "square", 0.1);
+    tone(147, 0.08, 0.16, "sawtooth", 0.09);
+    tone(98, 0.18, 0.28, "triangle", 0.14);
+    try {
+      var t = audioCtx.currentTime + 0.02;
+      var len = Math.floor(audioCtx.sampleRate * 0.45);
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = audioCtx.createBufferSource();
+      var bp = audioCtx.createBiquadFilter();
+      var g = audioCtx.createGain();
+      src.buffer = buf;
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(900, t);
+      bp.frequency.exponentialRampToValueAtTime(180, t + 0.4);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+      src.start(t); src.stop(t + 0.45);
+    } catch (e) {}
+  }
+
+  function playTap() {
+    if (!soundOn) return;
+    initAudio();
+    tone(440, 0, 0.12, "sine", 0.08);
+  }
+
+  function renderSound() {
+    var b = $("soundToggle");
+    b.textContent = soundOn ? "S" : "M";
+    b.setAttribute("aria-label", soundOn ? "Sound on" : "Sound muted");
+  }
+
+  function duckMarkup() {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#rainbowDuck"></use></svg>';
+  }
+
+  function pyramidRows(n) {
+    if (n <= 0) return [];
+    var R = 1;
+    while (R * (R + 1) / 2 < n) R += 1;
+    var missing = R * (R + 1) / 2 - n;
+    var rows = [];
+    for (var r = 1; r <= R; r++) rows.push(r);
+    var i = 0;
+    while (missing > 0 && i < rows.length) {
+      var take = Math.min(rows[i], missing);
+      rows[i] -= take;
+      missing -= take;
+      i += 1;
+    }
+    while (rows.length && rows[0] === 0) rows.shift();
+    return rows;
+  }
+
+  function layoutTower(n, landLast) {
+    var tower = $("tower");
+    var space = $("towerSpace");
+    var scroll = $("scroll");
+    var stage = $("stage");
+    tower.innerHTML = "";
+    tower.classList.remove("wobble");
+    if (!n) {
+      tower.style.width = "0px";
+      tower.style.height = "0px";
+      space.style.height = "100%";
+      scroll.classList.remove("can-scroll");
+      $("emptyHint").hidden = false;
+      return;
+    }
+    $("emptyHint").hidden = true;
+    var rows = pyramidRows(n);
+    var stageW = Math.max(220, stage.clientWidth - 16);
+    var stageH = Math.max(160, scroll.clientHeight - 8);
+    var duck = 58;
+    var gapX = duck * 0.78;
+    var gapY = duck * 0.58;
+    var widest = Math.max.apply(null, rows);
+    var naturalW = (widest - 1) * gapX + duck;
+    var naturalH = (rows.length - 1) * gapY + duck + 8;
+    var maxScale = n <= 6 ? 1.85 : (n <= 15 ? 1.4 : 1.15);
+    var scale = Math.min(maxScale, (stageW - 8) / naturalW, (stageH - 8) / naturalH);
+    var minScale = 0.42;
+    var useScroll = scale < minScale;
+    if (useScroll) scale = minScale;
+    scroll.classList.toggle("can-scroll", useScroll);
+    duck = Math.round(58 * scale);
+    gapX = duck * 0.78;
+    gapY = duck * 0.58;
+    naturalW = (widest - 1) * gapX + duck;
+    naturalH = (rows.length - 1) * gapY + duck + 8;
+    tower.style.setProperty("--duck", duck + "px");
+    tower.style.width = naturalW + "px";
+    tower.style.height = naturalH + "px";
+    space.style.height = Math.max(scroll.clientHeight, naturalH + 16) + "px";
+
+    var placed = 0;
+    for (var r = rows.length - 1; r >= 0; r--) {
+      var cols = rows[r];
+      var rowFromTop = r;
+      var rowWidth = (cols - 1) * gapX;
+      var fullWidth = (widest - 1) * gapX;
+      var startX = (fullWidth - rowWidth) / 2;
+      var y = rowFromTop * gapY;
+      for (var c = 0; c < cols; c++) {
+        var el = document.createElement("div");
+        el.className = "duck" + (landLast && placed === n - 1 ? " land" : " bob");
+        el.style.left = startX + c * gapX + "px";
+        el.style.top = y + "px";
+        el.style.animationDelay = landLast && placed === n - 1 ? "0s" : ((placed % 7) * 0.12) + "s";
+        el.innerHTML = duckMarkup();
+        tower.appendChild(el);
+        if (landLast && placed === n - 1) {
+          setTimeout(function () {
+            if (el.classList.contains("land")) {
+              el.classList.remove("land");
+              el.classList.add("bob");
+            }
+          }, 540);
+        }
+        placed += 1;
+      }
+    }
+    if (useScroll) {
+      scroll.scrollTop = 0;
+    } else {
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    $("current").textContent = state.current;
+    $("best").textContent = state.best;
+    $("undo").disabled = !state.undo.length || busy;
+    $("addDuck").disabled = busy;
+    $("knock").disabled = busy;
+    if (!opts.keepTower) layoutTower(state.current, !!opts.landLast);
+  }
+
+  function sparkles(count) {
+    var stage = $("stage").getBoundingClientRect();
+    var marks = ["✨", "⭐", "🌈", "💫"];
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement("div");
+      s.className = "spark";
+      s.textContent = marks[i % marks.length];
+      s.style.left = (stage.left + stage.width * (0.28 + Math.random() * 0.44)) + "px";
+      s.style.top = (stage.top + stage.height * (0.28 + Math.random() * 0.3)) + "px";
+      s.style.setProperty("--sx", ((Math.random() - 0.5) * 140) + "px");
+      s.style.setProperty("--sy", (-40 - Math.random() * 90) + "px");
+      document.body.appendChild(s);
+      setTimeout(s.remove.bind(s), 950);
+    }
+  }
+
+  function confetti(n) {
+    var cols = ["#ff4d8d", "#ff9f1c", "#ffe14a", "#3ddc97", "#3d9bff", "#b56bff"];
+    for (var i = 0; i < n; i++) {
+      var e = document.createElement("div");
+      e.className = "confetti";
+      e.style.left = Math.random() * 100 + "vw";
+      e.style.background = cols[i % cols.length];
+      e.style.animationDelay = Math.random() * 0.4 + "s";
+      document.body.appendChild(e);
+      setTimeout(e.remove.bind(e), 2200);
+    }
+  }
+
+  function showCheer(text) {
+    var el = $("cheer");
+    el.textContent = text;
+    el.classList.remove("show");
+    void el.offsetWidth;
+    el.classList.add("show");
+  }
+
+  function showBigX() {
+    var el = $("bigX");
+    el.classList.remove("show");
+    void el.offsetWidth;
+    el.classList.add("show");
+  }
+
+  function milestoneText(n) {
+    if (MILESTONES[n]) return MILESTONES[n];
+    if (n > 30 && n % 5 === 0) return n + " rainbow ducks!";
+    return "";
+  }
+
+  function addDuck() {
+    if (busy) return;
+    initAudio();
+    snapshot();
+    var prevBest = state.best;
+    state.current += 1;
+    if (state.current > state.best) state.best = state.current;
+    save();
+    playRainbow();
+    render({ landLast: true });
+    $("tower").classList.remove("wobble");
+    void $("tower").offsetWidth;
+    $("tower").classList.add("wobble");
+    sparkles(8);
+    var cheer = milestoneText(state.current);
+    if (state.best > prevBest && state.current > 1) cheer = cheer || "New tallest tower!";
+    if (cheer) {
+      showCheer(cheer);
+      playMilestone();
+      confetti(state.current >= 10 ? 70 : 36);
+      sparkles(14);
+    }
+    if (navigator.vibrate) navigator.vibrate(22);
+  }
+
+  function finishKnock() {
+    busy = false;
+    knockTimer = null;
+    render();
+  }
+
+  function knockOver() {
+    if (busy) return;
+    initAudio();
+    showBigX();
+    playCrash();
+    if (navigator.vibrate) navigator.vibrate([30, 40, 50]);
+    if (!state.current) {
+      showCheer("The tower is already down.");
+      return;
+    }
+    snapshot();
+    busy = true;
+    render({ keepTower: true });
+    $("stage").classList.remove("knock");
+    void $("stage").offsetWidth;
+    $("stage").classList.add("knock");
+    var ducks = Array.prototype.slice.call($("tower").querySelectorAll(".duck"));
+    ducks.forEach(function (duck, i) {
+      duck.classList.remove("bob", "land");
+      duck.style.setProperty("--dx", ((Math.random() - 0.5) * 280) + "px");
+      duck.style.setProperty("--dy", (80 + Math.random() * 180) + "px");
+      duck.style.setProperty("--rot", ((Math.random() - 0.5) * 520) + "deg");
+      duck.style.setProperty("--delay", (i * 0.03) + "s");
+      duck.classList.add("tumble");
+    });
+    state.current = 0;
+    save();
+    $("current").textContent = "0";
+    showCheer("The tower tumbled down!");
+    clearTimeout(knockTimer);
+    knockTimer = setTimeout(finishKnock, 1250);
+  }
+
+  function undo() {
+    if (!state.undo.length) return;
+    initAudio();
+    clearTimeout(knockTimer);
+    knockTimer = null;
+    busy = false;
+    $("stage").classList.remove("knock");
+    var prev = state.undo.pop();
+    state.current = prev.current;
+    state.best = prev.best;
+    save();
+    playTap();
+    render();
+  }
+
+  function resetBest() {
+    if (!confirm("Reset the tallest tower record?")) return;
+    if (!confirm("Are you sure? This cannot be undone.")) return;
+    snapshot();
+    state.best = state.current;
+    save();
+    playTap();
+    render();
+    showCheer("Tallest tower reset.");
+  }
+
+  $("addDuck").addEventListener("click", addDuck);
+  $("knock").addEventListener("click", knockOver);
+  $("undo").addEventListener("click", undo);
+  $("resetBest").addEventListener("click", resetBest);
+  $("soundToggle").addEventListener("click", function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+    if (soundOn) { initAudio(); playTap(); }
+    renderSound();
+  });
+  document.addEventListener("pointerdown", initAudio, { once: true });
+  window.addEventListener("resize", function () { if (!busy) layoutTower(state.current, false); });
+
+  renderSound();
+  render();
+})();
+</script>
+</body>
+</html>
