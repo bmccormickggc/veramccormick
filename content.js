@@ -1,5 +1,13 @@
 window.VERA_CONTENT = [
   {
+    title: "Rainbow Ducky Tower",
+    category: "games",
+    description: "Award a rainbow duck for something nice and watch the tower grow. A Red X knocks it over, and Vera's tallest tower is saved.",
+    href: "games/rainbow-ducky-tower/?v=tower3",
+    status: "ready",
+    featured: true
+  },
+  {
     title: "Bear's Big Adventure",
     category: "stories",
     description: "A picture book by Vera and Dada, presented as a page-by-page reader.",

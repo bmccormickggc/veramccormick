@@ -285,6 +285,21 @@ h2 {
   opacity: 0.9;
 }
 
+.library-card.is-featured,
+.module-card.is-featured {
+  border-color: rgba(181, 107, 255, 0.42);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 236, 250, 0.82)),
+    var(--surface);
+  box-shadow: 0 8px 22px rgba(181, 107, 255, 0.14);
+}
+
+.library-card.is-featured::before,
+.module-card.is-featured::before {
+  background: linear-gradient(135deg, #ff4d8d, #ff9f1c, #ffe14a, #3ddc97, #3d9bff, #b56bff);
+  filter: drop-shadow(0 3px 0 rgba(122, 61, 184, 0.22));
+}
+
 .library-card:hover,
 .module-card:hover {
   transform: translateY(-1px);

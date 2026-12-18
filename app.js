@@ -10,7 +10,7 @@
 
   function card(item, className) {
     const article = document.createElement("article");
-    article.className = className;
+    article.className = className + (item.featured ? " is-featured" : "");
     article.dataset.category = item.category;
 
     const body = document.createElement("div");
